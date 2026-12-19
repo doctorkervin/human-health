@@ -56,14 +56,29 @@ test('语言切换同步图谱、详情和帮助，刷新保留语言', async ({
   await language.selectOption('zh-CN')
   await expect(page.locator('h1')).toHaveText('消化系统')
 })
-test('默认二维，三维留空，切回二维保留选中项并停止动画', async ({ page }) => {
+test('默认二维，三维可交互，切回二维保留选中项并停止动画', async ({ page }) => {
   const two = page.getByRole('button', { name: '二维' })
   const three = page.getByRole('button', { name: '三维' })
   await expect(two).toHaveAttribute('aria-pressed', 'true')
   await page.getByRole('button', { name: '胃肠道' }).click()
   await three.click()
-  await expect(page.locator('.blank')).toBeEmpty()
-  await expect(page.locator('.canvas,.toolbar,.flow,.directory')).toHaveCount(0)
+  const model = page.locator('.stage canvas')
+  await expect(model).toBeVisible()
+  await expect(page.locator('.stage text')).toHaveCount(3)
+  const anchor = page.locator('.stage circle').first()
+  const start = await anchor.getAttribute('cx')
+  await model.press('ArrowRight')
+  await expect(anchor).not.toHaveAttribute('cx', start!)
+  await model.press('Home')
+  await expect(anchor).toHaveAttribute('cx', start!)
+  const colon = page.locator('.stage circle').last()
+  const box = (await colon.boundingBox())!
+  const x = box.x + box.width / 2,
+    y = box.y + box.height / 2
+  if (page.viewportSize()!.width < 740) await page.touchscreen.tap(x, y)
+  else await page.mouse.click(x, y)
+  await expect(page.locator('.identity h2')).toHaveText('大肠')
+  await page.locator('.stage').getByText('胃', { exact: true }).click()
   await two.click()
   await expect(page.locator('.identity h2')).toHaveText('胃')
   await page.getByRole('button', { name: /储存/ }).click()
@@ -73,4 +88,14 @@ test('默认二维，三维留空，切回二维保留选中项并停止动画',
   await three.click()
   await page.reload()
   await expect(two).toHaveAttribute('aria-pressed', 'true')
+})
+
+test('WebGL 不可用时可以返回二维', async ({ page }) => {
+  await page.evaluate(() => {
+    HTMLCanvasElement.prototype.getContext = () => null
+  })
+  await page.locator('.modes button').last().click()
+  await expect(page.getByText('无法显示三维模型，请使用二维图谱。')).toBeVisible()
+  await page.locator('.layout').getByRole('button', { name: '二维', exact: true }).click()
+  await expect(page.locator('svg.body')).toBeVisible()
 })
