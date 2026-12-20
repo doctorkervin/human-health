@@ -17,13 +17,14 @@ import {
 } from 'lucide-react'
 import { BrowserRouter, Link, Route, Routes } from 'react-router'
 import { useLanguage, messages } from './i18n'
-import { useRef, useEffect, useState } from 'react'
+import { lazy, Suspense, useRef, useEffect, useState } from 'react'
 import Atlas from './Atlas'
 import Journey from './Journey'
 import { organs, visibleOrgans, categories, localizeOrgan, type Id } from './knowledge'
 import { useAtlas } from './store'
 import { geometry } from './geometry'
 import { Definitions, Shape } from './shapes'
+const Atlas3D = lazy(() => import('./Atlas3D'))
 function Icon({ id }: { id: Id }) {
   return (
     <svg aria-hidden="true" viewBox={geometry[id].box}>
@@ -77,121 +78,126 @@ function Explorer() {
           </button>
         </div>
       </div>
-      {mode === '3d' ? (
-        <section className="blank panel" aria-label={t.three} />
-      ) : (
-        <>
-          <div className="layout">
-            <nav className="panel directory" aria-label={t.directory}>
-              <h2>
-                <Layers />
-                {t.directory}
-                <small>{list.length}</small>
-              </h2>
-              <div className="filters">
-                {categories.map((c) => (
-                  <button key={c} aria-pressed={c === category} onClick={() => filter(c)}>
-                    {t.categories[c]}
-                  </button>
-                ))}
-              </div>
-              <div className="items" ref={directory}>
-                {list.map((o) => (
-                  <button key={o.id} aria-pressed={o.id === selected} onClick={() => select(o.id)}>
-                    <Icon id={o.id} />
-                    {localizeOrgan(o, locale).name}
-                    <ChevronRight size={16} />
-                  </button>
-                ))}
-              </div>
-            </nav>
-            <Atlas />
-            <aside>
-              <section className="panel detail" aria-live="polite">
-                <div className="flex justify-between items-center">
-                  <span className="badge">{t.categories[current.category]}</span>
-                  <button className="chip" onClick={() => scale(zoom === 1 ? 2 : 1)}>
-                    <Maximize2 size={15} />
-                    {zoom === 1 ? t.focus : t.reset}
-                  </button>
-                </div>
-                <div className="identity">
-                  <Icon id={selected} />
-                  <div>
-                    <h2>{current.name}</h2>
-                    {locale === 'zh-CN' && <span lang="en">{current.english}</span>}
-                  </div>
-                </div>
-                <p>{current.summary}</p>
-                <h3>
-                  <Activity />
-                  {t.functions}
-                </h3>
-                <p>{current.functionText}</p>
-                <details>
-                  <summary>
-                    <BookOpen size={16} />
-                    {t.sources}
-                    <ChevronRight size={16} />
-                  </summary>
-                  {current.sources.map((s) => (
-                    <a key={s.url} target="_blank" rel="noreferrer" href={s.url}>
-                      {s.publisher} · {s.title} <ExternalLink size={13} />
-                    </a>
-                  ))}
-                </details>
-              </section>
-              <section className="panel flow">
-                <button
-                  className="start-journey"
-                  onClick={() => {
-                    if (phase !== null) {
-                      play(null)
-                      scale(1)
-                    }
-                    setShowJourney(true)
-                  }}
-                >
-                  <span>
-                    {t.journey}
-                    <small>{t.route}</small>
-                  </span>
-                  <Play />
-                </button>
-
-                <h2>
-                  <Waypoints />
-                  {t.flow}
-                </h2>
-                {t.paths.map((p, i) => (
-                  <button
-                    key={p}
-                    aria-pressed={phase === i}
-                    onClick={() => {
-                      if (phase === i) {
-                        play(null)
-                        scale(1)
-                      } else {
-                        play(i === 0 ? 0 : 1)
-                        if (window.matchMedia('(max-width:740px)').matches)
-                          document.querySelector('.canvas')?.scrollIntoView({ block: 'center' })
-                      }
-                    }}
-                  >
-                    <span>
-                      {t.steps[i]}
-                      <small>{p}</small>
-                    </span>
-                    {phase === i ? <Square /> : <Play />}
-                  </button>
-                ))}
-              </section>
-            </aside>
+      <div className="layout">
+        <nav className="panel directory" aria-label={t.directory}>
+          <h2>
+            <Layers />
+            {t.directory}
+            <small>{list.length}</small>
+          </h2>
+          <div className="filters">
+            {categories.map((c) => (
+              <button key={c} aria-pressed={c === category} onClick={() => filter(c)}>
+                {t.categories[c]}
+              </button>
+            ))}
           </div>
-          {showJourney && <Journey onClose={() => setShowJourney(false)} />}
-          <footer>{t.notice}</footer>
-        </>
-      )}
+          <div className="items" ref={directory}>
+            {list.map((o) => (
+              <button key={o.id} aria-pressed={o.id === selected} onClick={() => select(o.id)}>
+                <Icon id={o.id} />
+                {localizeOrgan(o, locale).name}
+                <ChevronRight size={16} />
+              </button>
+            ))}
+          </div>
+        </nav>
+        {mode === '3d' ? (
+          <Suspense
+            fallback={
+              <section className="canvas panel grid place-content-center">{t.loading}</section>
+            }
+          >
+            <Atlas3D back={() => setMode('2d')} />
+          </Suspense>
+        ) : (
+          <Atlas />
+        )}
+        <aside>
+          <section className="panel detail" aria-live="polite">
+            <div className="flex justify-between items-center">
+              <span className="badge">{t.categories[current.category]}</span>
+              <button className="chip" onClick={() => scale(zoom === 1 ? 2 : 1)}>
+                <Maximize2 size={15} />
+                {zoom === 1 ? t.focus : t.reset}
+              </button>
+            </div>
+            <div className="identity">
+              <Icon id={selected} />
+              <div>
+                <h2>{current.name}</h2>
+                {locale === 'zh-CN' && <span lang="en">{current.english}</span>}
+              </div>
+            </div>
+            <p>{current.summary}</p>
+            <h3>
+              <Activity />
+              {t.functions}
+            </h3>
+            <p>{current.functionText}</p>
+            <details>
+              <summary>
+                <BookOpen size={16} />
+                {t.sources}
+                <ChevronRight size={16} />
+              </summary>
+              {current.sources.map((s) => (
+                <a key={s.url} target="_blank" rel="noreferrer" href={s.url}>
+                  {s.publisher} · {s.title} <ExternalLink size={13} />
+                </a>
+              ))}
+            </details>
+          </section>
+          <section className="panel flow">
+            <button
+              className="start-journey"
+              onClick={() => {
+                if (phase !== null) {
+                  play(null)
+                  scale(1)
+                }
+                setShowJourney(true)
+              }}
+            >
+              <span>
+                {t.journey}
+                <small>{t.route}</small>
+              </span>
+              <Play />
+            </button>
+            <h2>
+              <Waypoints />
+              {t.flow}
+              {mode === '3d' && <small>{t.two}</small>}
+            </h2>
+            {t.paths.map((p, i) => (
+              <button
+                key={p}
+                aria-pressed={phase === i}
+                onClick={() => {
+                  if (phase === i) {
+                    play(null)
+                    scale(1)
+                  } else {
+                    setMode('2d')
+                    play(i === 0 ? 0 : 1)
+                    if (window.matchMedia('(max-width:740px)').matches)
+                      document.querySelector('.canvas')?.scrollIntoView({ block: 'center' })
+                  }
+                }}
+              >
+                <span>
+                  {t.steps[i]}
+                  <small>{p}</small>
+                </span>
+                {phase === i ? <Square /> : <Play />}
+              </button>
+            ))}
+          </section>
+        </aside>
+      </div>
+      {showJourney && <Journey onClose={() => setShowJourney(false)} />}
+      <footer>{t.notice}</footer>
     </main>
   )
 }

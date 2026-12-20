@@ -20,6 +20,10 @@ const zh = {
   view: '视图模式',
   two: '二维',
   three: '三维',
+  rotate: '拖动或用方向键旋转',
+  model: '消化系统三维示意图',
+  noWebGL: '无法显示三维模型，请使用二维图谱。',
+  loading: '正在加载三维图谱…',
   directory: '器官目录',
   categories: { all: '全部', hbp: '肝胆胰', gi: '胃肠道' },
   focus: '局部放大',
@@ -40,7 +44,7 @@ const zh = {
     '在二维图谱中筛选分类，点选器官或标注查看功能。手机上可左右滑动器官目录。',
     '用加减按钮围绕选中器官缩放。放大时自动隐藏标注，点击四角图标恢复全图。',
     '选择储存或释放查看胆汁流向。再次点击停止。动画演示典型路径，未展示所有分支。',
-    '三维视图暂时留空，切回二维可继续浏览。',
+    '在三维视图中拖动或用方向键旋转，点选器官或标注查看详情。按 Home 恢复正面观。播放胆汁动画会切回二维。',
   ],
 }
 const en: typeof zh = {
@@ -63,6 +67,10 @@ const en: typeof zh = {
   view: 'View mode',
   two: '2D',
   three: '3D',
+  rotate: 'Drag or use arrow keys',
+  model: '3D digestive system',
+  noWebGL: '3D unavailable. Use the 2D atlas.',
+  loading: 'Loading 3D atlas…',
   directory: 'Organs',
   categories: { all: 'All', hbp: 'HBP', gi: 'GI tract' },
   focus: 'Zoom in',
@@ -84,7 +92,7 @@ const en: typeof zh = {
     'Filter the 2D atlas by category. HBP covers the liver, gallbladder, bile ducts and pancreas. GI tract covers the stomach and intestines. Select an organ or label to learn more. Swipe the list on mobile.',
     'Zoom around the selected organ with + and −. Labels hide when zoomed in. Use the four corners to reset the view.',
     'Select storage or release to see typical bile flow paths. Select again to stop. The animation omits some branches.',
-    'The 3D view is currently blank. Switch back to 2D to continue exploring.',
+    'Drag or use arrow keys to rotate the 3D model. Select an organ or label for details. Home resets the view. Bile flow plays in 2D.',
   ],
 }
 export const messages = { 'zh-CN': zh, en }
