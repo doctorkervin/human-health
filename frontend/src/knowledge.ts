@@ -159,3 +159,83 @@ const englishText: Record<Id, { summary: string; functionText: string }> = {
 export function localizeOrgan(organ: (typeof organs)[number], locale: 'zh-CN' | 'en') {
   return locale === 'en' ? { ...organ, name: organ.english, ...englishText[organ.id] } : organ
 }
+
+export const digestionStages = [
+  {
+    id: 'mouth',
+    'zh-CN': [
+      '口腔 · 咀嚼',
+      '牙齿把食物嚼碎，唾液润湿食物，其中的酶开始分解淀粉。舌头将食团推向咽部。',
+    ],
+    en: [
+      'Mouth · Chewing',
+      'Teeth break up food. Saliva moistens it and enzymes start digesting starch. The tongue pushes the bolus toward the throat.',
+    ],
+  },
+  {
+    id: 'esophagus',
+    'zh-CN': [
+      '食管 · 吞咽',
+      '吞咽时，会厌盖住气道入口。食管肌肉依次收缩，把食团推向胃。食管下端的括约肌放松，让食物进入胃。',
+    ],
+    en: [
+      'Esophagus · Swallowing',
+      'The epiglottis covers the airway as you swallow. Waves of muscle contractions push food down the esophagus. The lower sphincter relaxes to let it into the stomach.',
+    ],
+  },
+  {
+    id: 'stomach',
+    'zh-CN': [
+      '胃 · 搅拌与消化',
+      '胃壁收缩，把食物和胃液混合。胃酸和消化酶帮助分解蛋白质，形成的食糜分批进入十二指肠。',
+    ],
+    en: [
+      'Stomach · Mixing',
+      'Muscles churn food with gastric juices. Acid and enzymes help digest proteins. The stomach releases the resulting mixture, called chyme, into the duodenum in small amounts.',
+    ],
+  },
+  {
+    id: 'duodenum',
+    'zh-CN': [
+      '十二指肠 · 消化液混合',
+      '食糜进入小肠的第一段。肝脏产生的胆汁帮助消化脂肪，胰液中的酶继续分解脂肪、蛋白质和碳水化合物。',
+    ],
+    en: [
+      'Duodenum · Digestion',
+      'Chyme enters the first part of the small intestine. Bile from the liver helps digest fat. Pancreatic enzymes break down fats, proteins and carbohydrates.',
+    ],
+  },
+  {
+    id: 'absorb',
+    'zh-CN': [
+      '小肠 · 营养吸收',
+      '小肠壁吸收大部分营养。葡萄糖和氨基酸等进入血液，部分脂肪的消化产物进入淋巴。未吸收的残渣继续进入大肠。',
+    ],
+    en: [
+      'Small intestine · Absorption',
+      'The intestinal wall absorbs most nutrients. Glucose and amino acids enter the blood. Some products of fat digestion enter the lymph. Remaining waste moves to the large intestine.',
+    ],
+  },
+  {
+    id: 'colon',
+    'zh-CN': [
+      '大肠 · 回收水分',
+      '大肠继续吸收水分，肠道细菌分解部分剩余物质。残渣逐渐形成粪便，随肠道蠕动移向直肠。',
+    ],
+    en: [
+      'Colon · Water absorption',
+      'The colon absorbs more water. Bacteria break down some of the remaining material. Waste gradually forms stool and moves toward the rectum.',
+    ],
+  },
+  {
+    id: 'rectum',
+    'zh-CN': [
+      '直肠与肛门 · 排便',
+      '直肠暂时储存粪便。排便时，粪便经肛门排出体外。至此，未被吸收的食物残渣走完消化道。',
+    ],
+    en: [
+      'Rectum and anus · Elimination',
+      'The rectum stores stool until a bowel movement pushes it out through the anus. This completes the journey of the unabsorbed material.',
+    ],
+  },
+] as const

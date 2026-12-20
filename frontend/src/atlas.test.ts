@@ -1,7 +1,7 @@
 import { it, expect, beforeEach } from 'vitest'
-import { organs, digestive } from './knowledge'
+import { organs, digestive, digestionStages } from './knowledge'
 import { useAtlas } from './store'
-import { geometry } from './geometry'
+import { geometry, foodPaths } from './geometry'
 const state = useAtlas.getState
 beforeEach(() => {
   useAtlas.setState(useAtlas.getInitialState())
@@ -33,4 +33,21 @@ it('动画显示全路径，切换分类时停止', () => {
   expect(state()).toMatchObject({ selected: 'duct', category: 'all', phase: 0 })
   state().filter('hbp')
   expect(state().phase).toBeNull()
+})
+
+it('消化演示包含顺序一致的路径及双语说明', () => {
+  expect(digestionStages.map((stage) => stage.id)).toEqual([
+    'mouth',
+    'esophagus',
+    'stomach',
+    'duodenum',
+    'absorb',
+    'colon',
+    'rectum',
+  ])
+  for (const stage of digestionStages) {
+    expect(foodPaths[stage.id]).toMatch(/^M/)
+    expect(stage['zh-CN'][1]).toBeTruthy()
+    expect(stage.en[1]).toBeTruthy()
+  }
 })

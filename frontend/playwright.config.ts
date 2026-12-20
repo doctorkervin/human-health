@@ -2,7 +2,7 @@ import { defineConfig } from '@playwright/test'
 export default defineConfig({
   testDir: 'e2e',
   webServer: {
-    command: 'npm run dev -- --host 127.0.0.1 --port 5189 --strictPort',
+    command: 'npm run dev -- --host 127.0.0.1 --port 5189 --strictPort --bypass-lock',
     url: 'http://127.0.0.1:5189',
   },
   use: {

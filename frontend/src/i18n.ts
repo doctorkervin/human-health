@@ -1,6 +1,16 @@
 import { create } from 'zustand'
 import { digestive, phases } from './knowledge'
 const zh = {
+  journey: '食物消化全过程',
+  route: '口腔 → 胃 → 小肠吸收 → 大肠 → 排便',
+  pause: '暂停',
+  resume: '继续',
+  replay: '重新播放',
+  repeat: '循环播放',
+  blood: '血液',
+  lymph: '淋巴',
+  timing: '示意动画，时长不代表实际消化时间。',
+  done: '播放完成',
   language: '语言',
   atlas: '人体图谱',
   guide: '使用指南',
@@ -34,6 +44,16 @@ const zh = {
   ],
 }
 const en: typeof zh = {
+  journey: 'Food through the digestive tract',
+  route: 'Mouth → Stomach → Intestines → Elimination',
+  pause: 'Pause',
+  resume: 'Resume',
+  replay: 'Replay',
+  repeat: 'Loop',
+  blood: 'Blood',
+  lymph: 'Lymph',
+  timing: 'Illustration only. Playback time is not digestion time.',
+  done: 'Complete',
   language: 'Language',
   atlas: 'Anatomy Atlas',
   guide: 'User guide',

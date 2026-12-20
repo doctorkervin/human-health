@@ -39,7 +39,7 @@ test('局部缩放和胆汁动画', async ({ page }) => {
 test('语言切换同步图谱、详情和帮助，刷新保留语言', async ({ page }, info) => {
   const language = page.getByRole('combobox')
   await expect(language).toHaveValue('zh-CN')
-  await page.getByRole('button', { name: '小肠' }).click()
+  await page.getByRole('button', { name: '小肠', exact: true }).click()
   await language.selectOption('en')
   await expect(page.locator('html')).toHaveAttribute('lang', 'en')
   await expect(page.locator('.identity h2')).toHaveText('Small intestine')
@@ -73,4 +73,33 @@ test('默认二维，三维留空，切回二维保留选中项并停止动画',
   await three.click()
   await page.reload()
   await expect(two).toHaveAttribute('aria-pressed', 'true')
+})
+test('消化全过程单次播放、分步查看和循环', async ({ page }, info) => {
+  await page.clock.install()
+  await page.locator('.start-journey').click()
+  const modal = page.getByRole('dialog')
+  const stage = modal.locator('h3')
+  await expect(stage).toContainText('口腔')
+  await modal.getByRole('button', { name: '暂停' }).click()
+  await page.clock.fastForward(8000)
+  await expect(stage).toContainText('口腔')
+  await modal.getByRole('button', { name: '继续' }).click()
+  for (const name of ['食管', '胃', '十二指肠', '小肠', '大肠', '直肠']) {
+    await page.clock.fastForward(7100)
+    await expect(stage).toContainText(name)
+    if (name === '小肠') {
+      await expect(modal.locator('svg text')).toHaveCount(2)
+      await modal.screenshot({ path: info.outputPath('absorption.png') })
+    }
+  }
+  await page.clock.fastForward(7100)
+  await expect(modal.getByText('播放完成')).toBeVisible()
+  await modal.getByRole('button', { name: '重新播放' }).click()
+  await expect(stage).toContainText('口腔')
+  await modal.getByRole('button', { name: '循环播放' }).click()
+  await modal.getByRole('button', { name: /直肠/ }).click()
+  await page.clock.fastForward(7100)
+  await expect(stage).toContainText('口腔')
+  await modal.getByRole('button', { name: '关闭' }).click()
+  await expect(modal).toHaveCount(0)
 })

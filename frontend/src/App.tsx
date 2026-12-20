@@ -19,6 +19,7 @@ import { BrowserRouter, Link, Route, Routes } from 'react-router'
 import { useLanguage, messages } from './i18n'
 import { useRef, useEffect, useState } from 'react'
 import Atlas from './Atlas'
+import Journey from './Journey'
 import { organs, visibleOrgans, categories, localizeOrgan, type Id } from './knowledge'
 import { useAtlas } from './store'
 import { geometry } from './geometry'
@@ -35,6 +36,7 @@ function Explorer() {
   const locale = useLanguage((s) => s.locale)
   const t = messages[locale]
   const [mode, setMode] = useState<'2d' | '3d'>('2d')
+  const [showJourney, setShowJourney] = useState(false)
   const current = localizeOrgan(
     organs.find((o) => o.id === selected)!,
     locale,
@@ -140,6 +142,23 @@ function Explorer() {
                 </details>
               </section>
               <section className="panel flow">
+                <button
+                  className="start-journey"
+                  onClick={() => {
+                    if (phase !== null) {
+                      play(null)
+                      scale(1)
+                    }
+                    setShowJourney(true)
+                  }}
+                >
+                  <span>
+                    {t.journey}
+                    <small>{t.route}</small>
+                  </span>
+                  <Play />
+                </button>
+
                 <h2>
                   <Waypoints />
                   {t.flow}
@@ -169,6 +188,7 @@ function Explorer() {
               </section>
             </aside>
           </div>
+          {showJourney && <Journey onClose={() => setShowJourney(false)} />}
           <footer>{t.notice}</footer>
         </>
       )}
